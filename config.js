@@ -80,7 +80,16 @@ window.USF_CONFIG = {
         horario: [["2.ª a 5.ª feira", "8h30 – 18h00"], ["6.ª feira", "8h30 – 13h00"]] }
     ],
 
-    missao: "Contribuir para o bem-estar e qualidade de vida da população inscrita, garantindo uma prestação de cuidados de saúde personalizados, globais, equitativos e de qualidade, promovendo a participação e autonomia dos cidadãos nela inscritos.",
+    // «Quem somos» — resumo da página da USF no BI dos CSP (confirmar periodicamente)
+    quemSomos: {
+      missao: "Prestar cuidados de saúde personalizados, globais, equitativos e de qualidade, em tempo útil, promovendo a participação e autonomia dos utentes e o desenvolvimento profissional e pessoal dos seus profissionais, de modo a contribuir para a melhoria do nível de saúde da população inscrita.",
+      visao: "Ser um exemplo de trabalho de equipa e de excelência em Cuidados de Saúde Primários, reconhecida pela qualidade técnico-científica dos cuidados prestados. Consideramos as famílias como participantes ativas nos seus processos de saúde e doença, ajudando-as a geri-los da forma mais eficaz.",
+      valores: ["Ética", "Inovação", "Respeito pelo indivíduo", "Solidariedade", "Autonomia", "Gestão participativa", "Conciliação", "Articulação", "Avaliação", "Cooperação"],
+      factos: [["Modelo", "USF modelo B"], ["Em atividade desde", "9 de abril de 2012"], ["Integrada na", "ULS Médio Tejo"]],
+      equipa: [["Médicos", "8"], ["Enfermeiros", "7"], ["Secretários clínicos", "6"], ["Médicos internos", "3"]],
+      fonte: "Profissionais segundo o BI dos CSP (dados de 30/11/2026).",
+      link: "https://bicsp.min-saude.pt/pt/biufs/3/939/30041/3141972/Pages/default.aspx"
+    },
 
     // Cada secção: titulo, texto (opcional), cartoes [[título, descrição]] e/ou itens ["..."], nota (opcional), destaque (true = caixa amarela)
     seccoes: [
