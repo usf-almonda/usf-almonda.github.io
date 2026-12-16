@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USF Almonda</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: serviço público de saúde, sereno e acolhedor; pouco texto à vista, tudo a um toque
+   IDEA: o rio Almonda do símbolo da USF — ondas que atravessam o topo e guiam a navegação
+   PICTURE: faixa verde-escura com ondas azuis em movimento lento; temas como cartões leves
+   COLOUR and TYPE: verde #03512e e azul #011a6e do símbolo, amarelo só em pormenores; Figtree 400/500/600
+   LAYOUT: cabeçalho branco com o símbolo; início curto com temas; cada tema abre a sua página */
+:root{color-scheme:light;--bg:#f7f9f7;--card:#fff;--ink:#17261d;--mute:#5d6b63;--line:#e2e9e4;
+--green:#03512e;--green2:#0f6b41;--green-l:#e8f2ec;--navy:#011a6e;--blue:#2b4fb8;--yellow:#f2c12e;--red:#c62828;--red-l:#fdecea;
+--off:#f0f3f1;--offink:#a9b4ad;--hol:#fbeeee;--r:16px;--sh:0 1px 2px rgba(3,81,46,.06),0 8px 24px -16px rgba(3,81,46,.35)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Figtree",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--green2)}
+h1,h2,h3{font-weight:600;letter-spacing:-.01em}
+b,strong{font-weight:600}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,18px)}
+
+/* cabeçalho */
+.top{background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:74px;padding-block:8px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--green);text-decoration:none;line-height:1.15}
+.brand img{height:54px;width:auto;display:block}
+.brand span{font-weight:600;font-size:19px}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.top .sp{flex:1}
+.toplink{color:var(--green);text-decoration:none;font-weight:500;padding:10px 16px;border-radius:999px;border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center;gap:8px;transition:background .2s,border-color .2s}
+.toplink:hover{background:var(--green-l);border-color:#cfe1d6}
+.notice{background:#fff6d6;color:#4a3b00;text-align:center;padding:10px 16px;font-size:15px;border-bottom:1px solid #f1e2a6}
+
+/* animações */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.view{animation:rise .35s cubic-bezier(.2,.7,.2,1) both}
+.stagger>*{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.03s}.stagger>*:nth-child(3){animation-delay:.06s}.stagger>*:nth-child(4){animation-delay:.09s}.stagger>*:nth-child(5){animation-delay:.12s}.stagger>*:nth-child(6){animation-delay:.15s}.stagger>*:nth-child(n+7){animation-delay:.18s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* herói com ondas */
+.hero{position:relative;background:var(--green);color:#fff;overflow:hidden}
+.hero .wrap{position:relative;z-index:1;padding-top:clamp(36px,6vw,72px);padding-bottom:clamp(90px,10vw,130px)}
+.hero h1{font-size:clamp(34px,5.6vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.hero p{margin:0;font-size:19px;opacity:.88;max-width:600px}
+.hero .quick{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;border-radius:999px;padding:9px 16px;font-size:15px;transition:background .2s}
+.pill:hover{background:rgba(255,255,255,.2)}
+.pill.urg{background:#fff;color:var(--red);border-color:#fff}
+.waves{position:absolute;left:0;right:0;bottom:-2px;height:110px;pointer-events:none}
+.waves svg{position:absolute;bottom:0;width:200%;height:100%}
+.waves .w1{animation:drift 26s linear infinite}.waves .w2{animation:drift 38s linear infinite reverse;opacity:.9}
+
+.hero .wrap{transition:padding .35s ease}
+#pub.topicmode .hero .wrap{padding-top:22px;padding-bottom:84px}
+#pub.topicmode .hero h1{font-size:26px;margin:0}
+#pub.topicmode .hero p,#pub.topicmode .hero .quick{display:none}
+/* temas */
+main.pubv{min-height:60vh}
+.sec{padding:clamp(30px,5vw,56px) 0}
+.sec h2{font-size:clamp(24px,3.4vw,30px);margin:0 0 6px;line-height:1.15}
+.sec .sub{color:var(--mute);margin:0 0 22px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+.topic{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;text-decoration:none;color:var(--ink);box-shadow:var(--sh);transition:transform .2s,box-shadow .2s,border-color .2s;position:relative}
+.topic:hover{transform:translateY(-3px);border-color:#cfe1d6;box-shadow:0 2px 4px rgba(3,81,46,.06),0 16px 30px -18px rgba(3,81,46,.5)}
+.topic:active{transform:translateY(-1px) scale(.99)}
+.topic .t{font-weight:600;font-size:18px;color:var(--green);padding-right:24px}
+.topic .d{color:var(--mute);font-size:15.5px;line-height:1.45}
+.topic::after{content:"→";position:absolute;right:20px;top:18px;color:var(--green2);transition:transform .2s}
+.topic:hover::after{transform:translateX(4px)}
+.topic.hl{border-color:#f0d98a;background:linear-gradient(180deg,#fffdf4,#fff)}
+.topic.hl .t::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yellow);margin-right:8px;vertical-align:2px}
+
+/* página de tema */
+.crumb{display:inline-flex;align-items:center;gap:6px;color:var(--green2);text-decoration:none;font-weight:500;padding:8px 0;margin-bottom:6px}
+.crumb:hover{text-decoration:underline}
+.article{max-width:780px}
+.article h1{font-size:clamp(30px,4.6vw,42px);line-height:1.1;margin:4px 0 16px;color:var(--green);text-wrap:balance}
+.article p.lead{font-size:19px;color:#2c3b32}
+.article ul{padding-left:0;list-style:none;margin:18px 0}
+.article li{position:relative;padding:10px 0 10px 28px;border-bottom:1px solid var(--line)}
+.article li::before{content:"";position:absolute;left:4px;top:20px;width:8px;height:8px;border-radius:50%;background:var(--green2);opacity:.55}
+.article .note{background:var(--green-l);border-radius:12px;padding:14px 18px;color:#24402f;margin:20px 0}
+.facts{display:grid;gap:12px;margin:18px 0}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.fact h3{margin:0 0 4px;font-size:17px;color:var(--green)}
+.fact p{margin:0;color:#34433a}
+.more{margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}
+.more h3{font-size:16px;color:var(--mute);font-weight:500;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;text-decoration:none;color:var(--ink);font-size:15px;transition:border-color .2s,background .2s}
+.chips a:hover{border-color:var(--green2);background:var(--green-l)}
+.locs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin:18px 0}
+.loc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--sh)}
+.loc h3{margin:0 0 10px;font-size:19px;color:var(--green)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:16px}
+.kv:last-of-type{border:0}
+.kv span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tel{font-size:24px;font-weight:500;color:var(--green);text-decoration:none;white-space:nowrap;display:inline-block;margin-top:12px}
+.loc .addr{color:var(--mute);font-size:15px;margin:6px 0 0}
+.uteis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
+.uteis a{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-decoration:none;color:var(--ink)}
+.uteis a span:last-child{color:var(--green);font-weight:500;white-space:nowrap}
+footer{background:var(--navy);color:#c9d1ee;padding:30px 0;font-size:14.5px;margin-top:20px}
+footer a{color:#fff}
+
+/* ============ área profissional ============ */
+.area{padding:26px 0 70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,3vw,28px);box-shadow:var(--sh)}
+.login{max-width:440px;margin:24px auto}
+.login h1{font-size:28px;margin:0 0 6px;line-height:1.15;color:var(--green)}
+label.q{display:block;font-weight:500;margin:16px 0 6px}
+input[type=email],input[type=password],input[type=text],select,textarea{width:100%;font-size:17px;padding:12px 14px;border:1px solid #cfd9d2;border-radius:12px;background:#fff;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(15,107,65,.15);outline:none}
+.btn{border:0;border-radius:12px;background:var(--green);color:#fff;font-weight:500;font-size:17px;padding:12px 20px;min-height:50px;transition:background .2s,transform .1s}
+.btn:hover{background:var(--green2)}.btn:active{transform:scale(.98)}
+.btn.full{display:block;width:100%;margin-top:20px}
+.btn:disabled{background:var(--offink)}
+.ghost{border:1px solid #cfd9d2;background:#fff;border-radius:12px;padding:8px 14px;font-weight:500;min-height:44px;transition:background .2s,border-color .2s}
+.ghost:hover{border-color:var(--green2)}
+.ghost.on{border-color:var(--green2);background:var(--green-l);color:var(--green)}
+.linkbtn{border:0;background:none;color:var(--green2);text-decoration:underline;text-underline-offset:3px;padding:6px 0;font-size:15.5px}
+.err{color:var(--red);margin:12px 0 0}
+.ok{color:var(--green2);margin:12px 0 0}
+.hint{color:var(--mute);font-size:14.5px;margin:6px 0 0}
+.demo{background:#fff8dc;border:1px dashed #e5c65a;border-radius:12px;padding:10px 14px;margin:0 0 18px;font-size:14.5px}
+.hello{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 16px}
+.hello h1{margin:0;font-size:clamp(24px,3.6vw,30px);line-height:1.15}
+.hello .sp{flex:1}
+.mute{color:var(--mute);font-size:14.5px}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 20px;width:max-content;max-width:100%}
+.tab{flex:none;border:0;border-radius:999px;padding:9px 16px;font-weight:500;background:transparent;color:var(--mute);min-height:42px;transition:background .25s,color .25s}
+.tab:hover{color:var(--green)}
+.tab[aria-selected=true]{background:var(--green);color:#fff}
+.avisos{background:#fffbea;border:1px solid #f3e3a2;border-radius:14px;padding:14px 18px;margin:0 0 18px}
+.avisos h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.avisos ul{margin:0;padding-left:20px}.avisos li{margin:3px 0}
+.home{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:14px}
+.home .topic .t{font-size:17px}
+
+.groups{display:grid;gap:8px}
+.gbtn{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #cfd9d2;background:#fff;border-radius:12px;padding:12px 14px;font-size:17px;min-height:54px;transition:border-color .2s,background .2s}
+.gbtn[aria-pressed=true]{border-color:var(--green2);background:var(--green-l)}
+.gbtn i{width:20px;height:20px;border-radius:50%;border:2px solid #c3cfc7;flex:none}
+.gbtn[aria-pressed=true] i{background:var(--green2);border-color:var(--green2);box-shadow:inset 0 0 0 4px #fff}
+.colors{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid transparent;padding:0;transition:transform .15s}
+.sw:hover{transform:scale(1.08)}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px #fff inset}
+.sw:disabled{opacity:.18;cursor:not-allowed}
+
+.bar{position:sticky;top:84px;z-index:5;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:14px;box-shadow:var(--sh)}
+.who{display:flex;align-items:center;gap:10px}
+.who b{font-weight:600}
+.dot{width:20px;height:20px;border-radius:50%;flex:none;display:inline-block}
+.num{font-size:13.5px;color:var(--mute);line-height:1.15}
+.num strong{display:block;font-size:26px;line-height:1;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.status{font-size:14.5px;color:var(--green2);white-space:nowrap}
+.status.wait{color:var(--blue)}.status.bad{color:var(--red)}
+.sp{flex:1}
+.yearnav{display:flex;align-items:center;gap:8px;font-weight:500;font-size:19px}
+.howto{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px;color:#34433a;font-size:15.5px}
+.howto span{display:inline-flex;align-items:center;gap:8px}
+.howto i{width:26px;height:20px;border-radius:6px;display:inline-block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:16px;border-radius:4px;display:inline-block}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:14px}
+.month{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.month h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.month h3 small{font-size:12.5px;color:var(--mute);font-weight:400;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;user-select:none;-webkit-user-select:none}
+.wd{font-size:11.5px;text-align:center;color:var(--mute)}
+.day{position:relative;aspect-ratio:1;min-height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:15px;font-weight:500;padding:0;touch-action:manipulation;transition:transform .12s,background-color .15s}
+.day:hover:not(:disabled){border-color:var(--green2)}
+.day:active:not(:disabled){transform:scale(.92)}
+.day.F{color:#fff;border-color:transparent}
+.day.T{border-width:3px;background:#fff}
+.day.over:not(.F):not(.T){background:var(--red-l);border-color:#f3b8b3}
+.day.over::after{content:"";position:absolute;inset:-3px;border:2px solid var(--red);border-radius:11px;pointer-events:none}
+.day:disabled{background:var(--off);color:var(--offink);cursor:default;border-color:transparent;font-weight:400}
+.day.hol:disabled{background:var(--hol)}
+.day .n{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:var(--navy);color:#fff;font-size:10.5px;line-height:18px;padding:0 4px;pointer-events:none;font-weight:500}
+.day.over .n{background:var(--red)}
+.day .t{position:absolute;bottom:1px;left:0;right:0;font-size:8.5px;line-height:1;font-weight:600;letter-spacing:.02em;pointer-events:none}
+.flash{animation:rise .3s both}
+
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.mchip{border:1px solid #cfd9d2;background:#fff;border-radius:999px;padding:6px 12px;font-weight:500;min-height:40px;transition:background .2s}
+.mchip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.grp{margin:0 0 26px}
+.grp h2{font-size:20px;margin:0 0 10px}
+.grp h2 small{font-size:14px;color:var(--mute);font-weight:400}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+table{border-collapse:separate;border-spacing:0;font-size:13.5px;width:100%}
+th,td{padding:0;text-align:center;border-bottom:1px solid var(--line);height:32px;font-variant-numeric:tabular-nums}
+thead th{font-size:11.5px;color:var(--mute);font-weight:500;min-width:28px;line-height:1.15;padding:4px 2px;background:#fff}
+.nm{position:sticky;left:0;z-index:1;background:#fff;text-align:left;padding:0 10px;min-width:190px;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line)}
+.nm .dot{width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+td.we,th.we{background:var(--off)}td.hl,th.hl{background:var(--hol)}
+td.c{border-left:1px solid var(--line)}
+td.c span{display:block;margin:4px 2px;height:22px;border-radius:5px}
+tfoot td{font-size:12.5px;color:var(--navy)}
+tfoot tr.tot td{font-weight:600;border-top:1px solid #cfd9d2}
+tfoot tr.sub td{color:var(--mute)}
+td.over,th.over{background:var(--red-l)!important;color:var(--red)!important;font-weight:600}
+th.over{box-shadow:inset 0 3px 0 var(--red)}
+.counts td,.counts th{padding:7px 10px;text-align:right;white-space:nowrap}
+.counts td:first-child,.counts th:first-child{text-align:left}
+.counts tr.sub td{background:var(--green-l);font-weight:500}
+.counts tr.all td{background:var(--green);color:#fff;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin:0 0 18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi strong{display:block;font-size:30px;line-height:1.1;font-weight:500}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi.bad strong{color:var(--red)}
+.empty{color:var(--mute);padding:16px;background:#fff;border:1px dashed #cfd9d2;border-radius:14px}
+.rm{border:0;background:none;color:var(--red);font-size:13px;text-decoration:underline;padding:0 4px;min-height:30px}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
+.folder{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .2s}
+a.folder:hover{border-color:var(--green2);transform:translateY(-2px)}
+.folder svg{flex:none}
+.folder small{display:block;color:var(--mute);font-size:12.5px}
+.folder.off{opacity:.65;cursor:default}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;align-items:start}
+.cards2 h3{margin:0 0 8px;font-size:18px}
+@media(max-width:600px){.bar{position:static}.brand span{font-size:16px}.brand img{height:46px}.top .toplink{padding:8px 12px;font-size:14.5px}.num strong{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio" id="brand"><img id="logo" src="logo.png" alt="Símbolo da USF Almonda"><span><span id="bNome">USF</span><small id="bUls"></small></span></a>
+    <span class="sp"></span>
+    <a class="toplink" href="#inicio" id="lnkPub" hidden>← Utentes</a>
+    <a class="toplink" href="#area" id="lnkArea">Profissionais</a>
+  </div>
+</header>
+<div class="notice" id="notice" hidden></div>
+
+<!-- ================= PÁGINA PÚBLICA ================= -->
+<div id="pub">
+  <section class="hero">
+    <div class="wrap">
+      <h1 id="hNome"></h1>
+      <p id="hLema"></p>
+      <div class="quick" id="quick"></div>
+    </div>
+    <div class="waves" aria-hidden="true">
+      <svg class="w2" viewBox="0 0 2400 110" preserveAspectRatio="none"><path fill="#0a3e8a" opacity=".55" d="M0 52 Q150 22 300 52 T600 52 T900 52 T1200 52 T1500 52 T1800 52 T2100 52 T2400 52 V110 H0Z"/></svg>
+      <svg class="w1" viewBox="0 0 2400 110" preserveAspectRatio="none"><path fill="#011a6e" d="M0 72 Q150 46 300 72 T600 72 T900 72 T1200 72 T1500 72 T1800 72 T2100 72 T2400 72 V110 H0Z"/><path fill="#f7f9f7" d="M0 96 Q150 82 300 96 T600 96 T900 96 T1200 96 T1500 96 T1800 96 T2100 96 T2400 96 V110 H0Z"/></svg>
+    </div>
+  </section>
+  <main class="pubv" id="pubView"></main>
+  <footer><div class="wrap" id="foot"></div></footer>
+</div>
+
+<!-- ================= ÁREA PROFISSIONAL ================= -->
+<main id="area" class="area" hidden>
+  <div class="wrap">
+    <div class="demo" id="demo" hidden>Modo demonstração — o site ainda não está ligado ao Firebase; os dados ficam só neste browser. Entra com qualquer email @<span class="dom"></span> para experimentar.</div>
+    <div id="loading" class="empty">A carregar…</div>
+
+    <div id="vLogin" class="card login view" hidden>
+      <h1 id="lgTitle">Entrar</h1>
+      <p class="mute" id="lgSub" style="margin:0"></p>
+      <form id="lgForm" novalidate>
+        <label class="q" for="lgEmail">Email institucional</label>
+        <input type="email" id="lgEmail" autocomplete="username" required placeholder="nome.apelido@">
+        <label class="q" for="lgPass" id="lgPassL">Palavra-passe</label>
+        <input type="password" id="lgPass" autocomplete="current-password" required>
+        <p class="hint" id="lgPassHint" hidden>Podes usar a mesma palavra-passe do teu email institucional ou criar uma nova (mínimo 6 caracteres).</p>
+        <button class="btn full" id="lgBtn">Entrar</button>
+      </form>
+      <p class="err" id="lgErr" hidden></p><p class="ok" id="lgOk" hidden></p>
+      <p style="margin:18px 0 0;display:flex;flex-direction:column;align-items:flex-start">
+        <button class="linkbtn" id="lgFirst">Primeira vez? Criar acesso</button>
+        <button class="linkbtn" id="lgForgot">Esqueci-me da palavra-passe</button>
+        <button class="linkbtn" id="lgBack" hidden>← Voltar</button>
+      </p>
+    </div>
+
+    <div id="vNoAccess" class="card login view" hidden>
+      <h1>Ainda sem acesso</h1>
+      <p>A conta <span id="naEmail"></span> foi criada, mas ainda não foi autorizada. Pede ao administrador para te dar acesso e volta a entrar.</p>
+      <button class="ghost" id="naOut">Sair</button>
+    </div>
+
+    <div id="vApp" hidden>
+      <div class="hello"><h1 id="hello">Olá</h1><span class="sp"></span><span class="mute" id="meEmail"></span><button class="ghost" id="logout">Sair</button></div>
+      <nav class="tabs" role="tablist" id="tabs">
+        <button class="tab" role="tab" data-t="ini">Início</button>
+        <button class="tab" role="tab" data-t="cal">O meu calendário</button>
+        <button class="tab" role="tab" data-t="map">Mapa da equipa</button>
+        <button class="tab" role="tab" data-t="cnt">Contagens</button>
+        <button class="tab" role="tab" data-t="nuv">Nuvem</button>
+        <button class="tab" role="tab" data-t="adm" id="tabAdm" hidden>Administração</button>
+      </nav>
+
+      <section id="pIni" class="view" hidden>
+        <div class="avisos" id="avisos" hidden><h3>Avisos da equipa</h3><ul id="avisosList"></ul></div>
+        <div class="home stagger" id="homeCards"></div>
+      </section>
+
+      <section id="pProfile" class="card view" style="max-width:560px" hidden>
+        <h2 id="pfTitle" style="margin:0 0 4px;font-size:24px;color:var(--green)">Quem és?</h2>
+        <p class="mute" style="margin:0">Só é preciso fazer isto uma vez.</p>
+        <label class="q">Grupo profissional</label><div class="groups" id="gbtns"></div>
+        <label class="q" for="pfNome">Nome, como queres aparecer no mapa</label>
+        <input type="text" id="pfNome" maxlength="40" placeholder="Ex.: Ana Ferreira">
+        <label class="q">Cor no mapa</label><div class="colors" id="colors"></div>
+        <button class="btn full" id="pfGo" disabled>Guardar e continuar</button>
+        <button class="ghost" id="pfCancel" style="margin-top:10px;width:100%" hidden>Cancelar</button>
+        <p class="err" id="pfErr" hidden></p>
+      </section>
+
+      <section id="pCal" class="view" hidden>
+        <div class="ctrl" id="admPick" hidden><label for="editWho" class="mute">A editar o calendário de</label><select id="editWho" style="max-width:320px"></select></div>
+        <div class="howto"><span><i id="hF"></i>1 toque — férias</span><span><i id="hT"></i>2 toques — formação</span><span>3 toques — apaga</span><span class="mute">Grava sozinho · podes mudar sempre</span></div>
+        <div class="bar">
+          <div class="who"><span class="dot" id="cDot"></span><span><b id="cName"></b><br><span class="mute" id="cGroup"></span></span></div>
+          <div class="num"><strong id="nF">0</strong>férias</div>
+          <div class="num"><strong id="nT">0</strong>formação</div>
+          <div class="num"><strong id="nA">0</strong>total</div>
+          <span class="status" id="status">Guardado ✓</span>
+          <span class="sp"></span>
+          <div class="yearnav"><button class="ghost" data-y="-1" aria-label="Ano anterior">←</button><span class="yearLbl"></span><button class="ghost" data-y="1" aria-label="Ano seguinte">→</button></div>
+          <button class="ghost" id="undo" disabled>Desfazer</button>
+          <button class="ghost" id="editProf">Os meus dados</button>
+        </div>
+        <div class="legend"><span><i style="background:var(--off)"></i>Fim de semana</span><span><i style="background:var(--hol)"></i>Feriado</span><span><i style="background:var(--navy);border-radius:50%"></i>Colegas do teu grupo ausentes</span><span><i style="border:2px solid var(--red);background:var(--red-l)"></i>Acima do limite de ausências</span></div>
+        <div class="months" id="months"></div>
+      </section>
+
+      <section id="pMap" class="view" hidden>
+        <div class="ctrl"><div class="yearnav"><button class="ghost" data-y="-1" aria-label="Ano anterior">←</button><span class="yearLbl"></span><button class="ghost" data-y="1" aria-label="Ano seguinte">→</button></div>
+          <span class="sp"></span><span class="mute">Mostrar</span><span id="mapFilter"></span></div>
+        <div class="ctrl" id="mchips"></div>
+        <div class="legend"><span><i style="background:#7a8a80"></i>Férias</span><span><i style="border:3px solid #7a8a80;background:#fff"></i>Formação</span><span><i style="background:var(--off)"></i>Fim de semana</span><span><i style="background:var(--hol)"></i>Feriado</span><span><i style="background:var(--red-l);border:1px solid var(--red)"></i>Acima do limite: <span id="limTxt"></span></span></div>
+        <div id="mapBody"></div>
+      </section>
+
+      <section id="pCnt" class="view" hidden>
+        <div class="ctrl"><div class="yearnav"><button class="ghost" data-y="-1" aria-label="Ano anterior">←</button><span class="yearLbl"></span><button class="ghost" data-y="1" aria-label="Ano seguinte">→</button></div>
+          <span class="sp"></span><span class="mute">Meses</span><span id="cntFilter"></span><button class="ghost" id="copyCnt">Copiar para Excel</button></div>
+        <div class="kpis" id="kpis"></div>
+        <div id="cntBody"></div>
+        <p class="mute">Contam-se só dias úteis — fins de semana e feriados não se podem marcar.</p>
+      </section>
+
+      <section id="pNuv" class="view" hidden>
+        <div class="ctrl"><h2 style="margin:0;font-size:22px">Nuvem da USF</h2><span class="sp"></span><a class="ghost" id="nuvMain" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Abrir pasta principal ↗</a></div>
+        <p class="mute" style="margin-top:0">Documentos da unidade no OneDrive da ULSMT, organizados por tema.</p>
+        <div class="folders stagger" id="folders"></div>
+      </section>
+
+      <section id="pAdm" class="view" hidden>
+        <div class="cards2">
+          <div class="card"><h3>Emails autorizados</h3>
+            <p class="mute" style="margin-top:0">Um por linha. Podes escrever só o início (ex.: ana.ferreira) que o domínio é acrescentado. Depois a pessoa usa «Primeira vez? Criar acesso».</p>
+            <textarea id="admEmails" rows="12"></textarea>
+            <button class="btn full" id="admSaveEmails">Guardar emails</button><p class="ok" id="admOk1" hidden>Guardado ✓</p><p class="err" id="admErr1" hidden></p></div>
+          <div class="card"><h3>Avisos da equipa</h3>
+            <p class="mute" style="margin-top:0">Um aviso por linha. Aparecem na página inicial dos profissionais.</p>
+            <textarea id="admAvisos" rows="8"></textarea>
+            <button class="btn full" id="admSaveAvisos">Publicar avisos</button><p class="ok" id="admOk2" hidden>Publicado ✓</p></div>
+          <div class="card"><h3>Profissionais registados</h3><div id="admPeople"></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
