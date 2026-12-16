@@ -28,7 +28,7 @@ const TOPICS = [
   {id:'horarios', titulo:'Horários e contactos', resumo:'Sede em Torres Novas e Pólo da Olaia: horários, telefones, emails e moradas.', custom:'horarios'},
   ...(U.seccoes||[]),
   {id:'contactos-uteis', titulo:'Contactos úteis', resumo:'SNS 24, emergência, hospital, bombeiros e GNR.', custom:'uteis'},
-  {id:'quem-somos', titulo:'Quem somos', resumo:'A missão da USF e onde nos encontrar online.', custom:'sobre'}
+  {id:'quem-somos', titulo:'Quem somos', resumo:'Missão, visão, valores e a equipa da USF Almonda.', custom:'sobre'}
 ];
 const topicIds = new Set(TOPICS.map(t=>t.id));
 
@@ -65,7 +65,14 @@ function renderTopic(id){
     body = `<div class="uteis">${(U.contactosUteis||[]).map(([n,v])=>`<a href="tel:${esc(String(v).replace(/\s/g,''))}"><span>${esc(n)}</span><span>${esc(v)}</span></a>`).join('')}</div>`+
       ((U.links||[]).length?`<div class="facts" style="margin-top:22px">${U.links.filter(([,u])=>safeUrl(u)).map(([n,u])=>`<a class="fact" style="text-decoration:none;color:inherit" href="${esc(u)}" target="_blank" rel="noopener"><h3>${esc(n)} ↗</h3></a>`).join('')}</div>`:'');
   } else if (t.custom==='sobre'){
-    body = `<p class="lead">${esc(U.missao||'')}</p>${safeUrl(U.facebook)?`<p>Acompanhe as novidades da USF no <a href="${esc(U.facebook)}" target="_blank" rel="noopener">Facebook</a>.</p>`:''}`;
+    const Q=U.quemSomos||{}, H2=t=>`<h2 style="font-size:22px;color:var(--green);margin:30px 0 8px">${t}</h2>`, G='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin:14px 0';
+    body = `${Q.missao?`${H2('Missão')}<p class="lead">${esc(Q.missao)}</p>`:''}
+      ${Q.visao?`${H2('Visão')}<p>${esc(Q.visao)}</p>`:''}
+      ${(Q.valores||[]).length?`${H2('Valores')}<div class="chips">${Q.valores.map(v=>`<span style="border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:15px">${esc(v)}</span>`).join('')}</div>`:''}
+      ${(Q.factos||[]).length?`${H2('A unidade')}<div style="${G}">${Q.factos.map(([k,v])=>`<div class="fact"><p class="mute" style="margin:0">${esc(k)}</p><h3 style="margin:2px 0 0">${esc(v)}</h3></div>`).join('')}</div>`:''}
+      ${(Q.equipa||[]).length?`${H2('A nossa equipa')}<div style="${G}">${Q.equipa.map(([n,v])=>`<div class="fact" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span>${esc(n)}</span><span style="font-size:26px;font-weight:500;color:var(--green)">${esc(v)}</span></div>`).join('')}</div>${Q.fonte?`<p class="mute">${esc(Q.fonte)}</p>`:''}`:''}
+      ${safeUrl(Q.link)?`<p style="margin-top:26px"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(Q.link)}" target="_blank" rel="noopener">Ver a USF Almonda no BI dos Cuidados de Saúde Primários ↗</a></p>`:''}
+      ${safeUrl(U.facebook)?`<p>Acompanhe também as novidades da USF no <a href="${esc(U.facebook)}" target="_blank" rel="noopener">Facebook</a>.</p>`:''}`;
   } else {
     body = `${t.texto?`<p class="lead">${esc(t.texto)}</p>`:''}
       ${t.cartoes?`<div class="facts">${t.cartoes.map(([a,b])=>`<div class="fact"><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div>`:''}
