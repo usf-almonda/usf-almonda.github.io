@@ -74,7 +74,7 @@ window.USF_CONFIG = {
         email: "usf.almonda@ulsmt.min-saude.pt",
         horario: [["Dias úteis", "8h00 – 20h00"]] },
       { nome: "Pólo da Olaia",
-        morada: "Rua Dr. João António Vale e Azevedo, 2350-158 Lamarosa",
+        morada: "Av. Dr. João Martins Azevedo, 2350-158 Lamarosa",
         telefone: "249 108 400",
         email: "polo.olaia@ulsmt.min-saude.pt",
         horario: [["2.ª a 5.ª feira", "8h30 – 18h00"], ["6.ª feira", "8h30 – 13h00"]] }
