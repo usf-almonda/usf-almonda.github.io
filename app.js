@@ -47,10 +47,14 @@ function renderShell(){
   for (const el of document.querySelectorAll('.dom')) el.textContent = DOM;
 }
 function renderPubHome(){
-  $('pubView').innerHTML = `<section class="sec view"><div class="wrap">
-    <h2>Em que podemos ajudar?</h2><p class="sub">Escolha um tema.</p>
-    <div class="topics stagger">${TOPICS.map(t=>`<a class="topic${t.destaque?' hl':''}" href="#${esc(t.id)}"><span class="t">${esc(t.titulo)}</span>${t.resumo?`<span class="d">${esc(t.resumo)}</span>`:''}</a>`).join('')}</div>
-  </div></section>`;
+  const Q=U.quemSomos||{}, F=Object.fromEntries(Q.factos||[]), eq=(Q.equipa||[]).reduce((s,[,v])=>s+(+v||0),0);
+  $('pubView').innerHTML = `<section class="sec view" style="padding-top:26px"><div class="wrap"><div class="homegrid stagger">
+    <a class="feat" href="#quem-somos"><span class="k">Quem somos</span><h2>${esc(U.nome||'')}</h2>
+      ${Q.missao?`<p>${esc(Q.missao)}</p>`:''}
+      <div class="facts3">${F['Modelo']?`<span><b>${esc(F['Modelo'])}</b></span>`:''}${F['Em atividade desde']?`<span>desde <b>${esc(F['Em atividade desde'].replace(/.* de (\d{4})$/,'$1'))}</b></span>`:''}${eq?`<span><b>${eq}</b> profissionais</span>`:''}</div>
+      <span class="go">Conhecer a USF →</span></a>
+    <nav class="tlist" aria-label="Temas"><h2>Em que podemos ajudar?</h2><div class="cols">${TOPICS.filter(t=>t.id!=='quem-somos').map(t=>`<a class="${t.destaque?'hl':''}" href="#${esc(t.id)}" title="${esc(t.resumo||'')}"><span>${esc(t.titulo)}</span></a>`).join('')}</div></nav>
+  </div></div></section>`;
 }
 function renderTopic(id){
   const t = TOPICS.find(x=>x.id===id); let body='';
