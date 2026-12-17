@@ -39,7 +39,7 @@ function renderShell(){
   if (U.logo) $('logo').src = U.logo; else $('logo').hidden = true;
   $('hNome').textContent = U.nome || '';
   $('hLema').textContent = U.lema || '';
-  if (U.avisoTopo){ $('notice').hidden=false; $('notice').textContent=U.avisoTopo; }
+  if (U.avisoTopo){ const nt=$('notice'); nt.hidden=false; nt.textContent=U.avisoTopo; $('pub').insertBefore(nt,$('pubView')); nt.style.cssText='margin:24px auto -18px;text-align:left;width:calc(min(1180px,100%) - 2*max(4vw,18px));border:1px solid #f1e2a6;border-radius:12px;padding:12px 18px'; }
   const L0=(U.locais||[])[0];
   $('quick').innerHTML = (L0&&L0.telefone?`<a class="pill" href="tel:${esc(L0.telefone.replace(/\s/g,''))}">Ligar · ${esc(L0.telefone)}</a>`:'')+
     `<a class="pill" href="#horarios">Horários e contactos</a><a class="pill" href="#aberta">Doença aguda</a><a class="pill urg" href="#fora">Urgência · 112</a>`;
