@@ -9,7 +9,8 @@ const pad = n => String(n).padStart(2,'0');
 const DOM = String(CFG.dominioEmail||'').toLowerCase().replace(/^@/,'');
 const okDomain = e => !DOM || String(e).toLowerCase().endsWith('@'+DOM);
 
-const GROUPS = [{k:'med',l:'Médico(a)',p:'Médicos'},{k:'enf',l:'Enfermeiro(a)',p:'Enfermeiros'},{k:'sec',l:'Secretário(a) clínico(a)',p:'Secretários clínicos'}];
+const GROUPS = [{k:'med',l:'Médico(a) especialista',p:'Médicos especialistas'},{k:'int',l:'Médico(a) interno(a)',p:'Médicos internos',excl:true},{k:'enf',l:'Enfermeiro(a)',p:'Enfermeiros'},{k:'sec',l:'Secretário(a) clínico(a)',p:'Secretários clínicos'}];
+const EXCL = new Set(GROUPS.filter(g=>g.excl).map(g=>g.k)); // grupos que não contam para limites nem totais
 const COLORS = ['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#0fa3b1','#d6336c','#7cb518','#b8860b','#008080','#9a6324','#800000','#5c5cff','#ff6f91','#2f4858','#c77dff','#e9a800','#6b8e23'];
 const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const MS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -183,12 +184,12 @@ function normProf(x){
 }
 
 /* ======= ausências e limites ======= */
-function groupSize(g){ const n=Object.values(profs).filter(p=>p.grupo===g).length; return Math.max((typeof EFE[g]==='number'&&EFE[g]>0)?EFE[g]:0, n); }
+function groupSize(g){ if(EXCL.has(g)) return 0; const n=Object.values(profs).filter(p=>p.grupo===g).length; return Math.max((typeof EFE[g]==='number'&&EFE[g]>0)?EFE[g]:0, n); }
 const alertFrom=(size,m)=>Math.ceil(size*limM(m)-1e-9)+1;
-function teamSize(){ return GROUPS.reduce((s,g)=>s+groupSize(g.k),0); }
+function teamSize(){ return GROUPS.filter(g=>!g.excl).reduce((s,g)=>s+groupSize(g.k),0); }
 function dayStats(k, src){ // src: profs com possíveis alterações locais
   const r={all:{F:0,T:0}}; for(const g of GROUPS) r[g.k]={F:0,T:0};
-  for(const p of Object.values(src)){ const v=p.dias[k]; if(v){ r[p.grupo][v]++; r.all[v]++; } }
+  for(const p of Object.values(src)){ const v=p.dias[k]; if(v){ r[p.grupo][v]++; if(!EXCL.has(p.grupo)) r.all[v]++; } }
   return r;
 }
 const isOver=(n,size,m)=>size>0&&n>Math.ceil(size*limM(m)-1e-9);
@@ -448,7 +449,7 @@ function renderMap(){
     (TS?`<div class="scroll"><table>${head(`${MESES[m]} ${year}`,i=>stats[i]&&isOver(stats[i].all.F+stats[i].all.T,TS,m))}<tfoot>${sumRows('all',TS)}</tfoot></table></div>`:`<div class="empty">Ainda ninguém se registou.</div>`)+`</div>`;
   for(const g of GROUPS){
     const list=sortedGroup(g.k), size=groupSize(g.k);
-    h+=`<div class="grp"><h2>${g.p} <small>${size} no grupo${size!==list.length?` (${list.length} ${list.length===1?'registado':'registados'} no site)`:''} · alerta a partir de ${alertFrom(size,m)} ausentes</small></h2>`;
+    h+=`<div class="grp"><h2>${g.p} <small>${g.excl?`${list.length} ${list.length===1?'registado':'registados'} · não contam para os limites nem para o total da equipa`:`${size} no grupo${size!==list.length?` (${list.length} ${list.length===1?'registado':'registados'} no site)`:''} · alerta a partir de ${alertFrom(size,m)} ausentes`}</small></h2>`;
     if(!list.length){h+=`<div class="empty">Ainda ninguém deste grupo se registou.</div></div>`;continue}
     const rows=list.map(([id,p])=>{
       const c=counts(p.dias,year);
@@ -482,21 +483,21 @@ function renderCnt(){
     const sub={F:0,T:0,m:Array.from({length:12},()=>({F:0,T:0}))};
     const rows=list.map(([id,p])=>{
       const mc=monthCounts(p.dias,year), c=counts(p.dias,year);
-      mc.forEach((x,i)=>{sub.m[i].F+=x.F;sub.m[i].T+=x.T}); sub.F+=c.F; sub.T+=c.T; all.n++;
+      mc.forEach((x,i)=>{sub.m[i].F+=x.F;sub.m[i].T+=x.T}); sub.F+=c.F; sub.T+=c.T; if(!g.excl) all.n++;
       cntRows.push([g.p,p.nome,...mc.map(pick),c.F,c.T,c.A]);
       return `<tr><td><span class="dot" style="background:${p.cor};width:11px;height:11px;vertical-align:-1px;margin-right:6px"></span>${esc(p.nome)}</td>${mc.map(x=>`<td>${pick(x)||''}</td>`).join('')}<td>${c.F}</td><td>${c.T}</td><td>${c.A}</td></tr>`;
     }).join('');
-    sub.m.forEach((x,i)=>{all.m[i].F+=x.F;all.m[i].T+=x.T}); all.F+=sub.F; all.T+=sub.T;
+    if(!g.excl){ sub.m.forEach((x,i)=>{all.m[i].F+=x.F;all.m[i].T+=x.T}); all.F+=sub.F; all.T+=sub.T; }
     cntRows.push([g.p,'Subtotal',...sub.m.map(pick),sub.F,sub.T,sub.F+sub.T]);
-    h+=`<div class="grp"><h2>${g.p}</h2><div class="scroll"><table class="counts">${head}<tbody>${rows}<tr class="sub"><td>Subtotal</td>${sub.m.map(x=>`<td>${pick(x)}</td>`).join('')}<td>${sub.F}</td><td>${sub.T}</td><td>${sub.F+sub.T}</td></tr></tbody></table></div></div>`;
+    h+=`<div class="grp"><h2>${g.p}${g.excl?' <small>não entram no total da USF</small>':''}</h2><div class="scroll"><table class="counts">${head}<tbody>${rows}<tr class="sub"><td>Subtotal</td>${sub.m.map(x=>`<td>${pick(x)}</td>`).join('')}<td>${sub.F}</td><td>${sub.T}</td><td>${sub.F+sub.T}</td></tr></tbody></table></div></div>`;
   }
   if(!all.n){ $('cntBody').innerHTML='<div class="empty">Ainda não há marcações.</div>'; $('kpis').innerHTML=''; return; }
   cntRows.push(['Equipa','TOTAL',...all.m.map(pick),all.F,all.T,all.F+all.T]);
-  h+=`<div class="grp"><h2>Toda a equipa</h2><div class="scroll"><table class="counts">${head}<tbody><tr class="all"><td>Total da USF</td>${all.m.map(x=>`<td>${pick(x)}</td>`).join('')}<td>${all.F}</td><td>${all.T}</td><td>${all.F+all.T}</td></tr></tbody></table></div></div>`;
+  h+=`<div class="grp"><h2>Toda a equipa${EXCL.size?' <small>sem médicos internos</small>':''}</h2><div class="scroll"><table class="counts">${head}<tbody><tr class="all"><td>Total da USF</td>${all.m.map(x=>`<td>${pick(x)}</td>`).join('')}<td>${all.F}</td><td>${all.T}</td><td>${all.F+all.T}</td></tr></tbody></table></div></div>`;
   $('cntBody').innerHTML=h;
-  const od=overDays(); const odTot=GROUPS.reduce((s,g)=>s+od[g.k],0);
+  const od=overDays(); const GC=GROUPS.filter(g=>!g.excl); const odTot=GC.reduce((s,g)=>s+od[g.k],0);
   $('kpis').innerHTML=[[all.F,'dias de férias',''],[all.T,'dias de formação',''],[all.F+all.T,'dias de ausência no total',''],
-    [odTot,`dias acima do limite (${GROUPS.map(g=>g.p.split(' ')[0].slice(0,3)+'. '+od[g.k]).join(' · ')})`,odTot?'bad':'']]
+    [odTot,`dias acima do limite (${GC.map(g=>g.p.split(' ')[0].slice(0,3)+'. '+od[g.k]).join(' · ')})`,odTot?'bad':'']]
     .map(([v,l,c])=>`<div class="kpi ${c}"><strong>${v}</strong><span>${l} — ${year}</span></div>`).join('');
 }
 $('copyCnt').onclick=async()=>{
