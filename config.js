@@ -64,7 +64,7 @@ window.USF_CONFIG = {
     uls: "ULS Médio Tejo",
     lema: "Saúde e Qualidade a pensar em si!",
     logo: "logo.png",
-    avisoTopo: "",              // ex.: "Encerrado a 24 de dezembro à tarde."
+    avisoTopo: "Este sítio encontra-se em atualização, pelo que algumas informações poderão não estar atualizadas. Em caso de dúvida, contacte a USF Almonda.",   // faixa no topo da página dos utentes; "" para retirar
     facebook: "https://www.facebook.com/USFAlmonda/",
 
     locais: [
