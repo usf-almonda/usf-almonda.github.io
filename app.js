@@ -182,7 +182,8 @@ function normProf(x){
 }
 
 /* ======= ausências e limites ======= */
-function groupSize(g){ const n=Object.values(profs).filter(p=>p.grupo===g).length; return (typeof EFE[g]==='number'&&EFE[g]>0)?EFE[g]:n; }
+function groupSize(g){ const n=Object.values(profs).filter(p=>p.grupo===g).length; return Math.max((typeof EFE[g]==='number'&&EFE[g]>0)?EFE[g]:0, n); }
+const alertFrom=size=>Math.floor(size*LIM)+1;
 function teamSize(){ return GROUPS.reduce((s,g)=>s+groupSize(g.k),0); }
 function dayStats(k, src){ // src: profs com possíveis alterações locais
   const r={all:{F:0,T:0}}; for(const g of GROUPS) r[g.k]={F:0,T:0};
@@ -428,7 +429,7 @@ $('mchips').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mapMonth=+b.d
 const match=(v,f)=>v&&(f==='all'||v===f);
 function sortedGroup(g){return Object.entries(profs).filter(([,p])=>p.grupo===g).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt'))}
 function renderMap(){
-  $('limTxt').textContent=`mais de ${Math.round(LIM*100)}% ausentes`;
+  $('limTxt').textContent=`dia com mais de ${Math.round(LIM*100)}% do grupo ausente (a coluna fica a vermelho)`; { const sw=$('limTxt').parentElement.querySelector('i'); if(sw) sw.style.cssText='width:16px;height:20px;border-radius:3px;background:var(--red-l);box-shadow:inset 0 3px 0 var(--red);display:inline-block'; }
   $('mapFilter').innerHTML=filterBtns(mapFilter,'mf');
   $('mchips').innerHTML=`<button class="ghost" data-m="${(mapMonth+11)%12}" aria-label="Mês anterior">←</button>`+MS.map((s,i)=>`<button type="button" class="mchip" data-m="${i}" aria-pressed="${i===mapMonth}">${s}</button>`).join('')+`<button class="ghost" data-m="${(mapMonth+1)%12}" aria-label="Mês seguinte">→</button>`;
   const m=mapMonth, n=dim(year,m), H=holidays(year), days=Array.from({length:n},(_,i)=>i+1);
@@ -437,20 +438,20 @@ function renderMap(){
   const head=(label,overFn)=>`<thead><tr><th class="nm">${label}</th>${days.map((d,i)=>`<th class="${cls(d)}${overFn&&overFn(i)?' over':''}" title="${esc(H[iso(year,m,d)]||'')}">${WD[dow(year,m,d)]}<br>${d}</th>`).join('')}</tr></thead>`;
   const sumRows=(key,size)=>{
     const tot=i=>stats[i]?stats[i][key].F+stats[i][key].T:0;
-    const row=(lab,fn,c,overable)=>`<tr class="${c}"><td class="nm">${lab}</td>${days.map((d,i)=>{const v=stats[i]?fn(i):'';const ov=overable&&stats[i]&&isOver(tot(i),size);return `<td class="${cls(d)}${ov?' over':''}">${v||''}</td>`}).join('')}</tr>`;
+    const row=(lab,fn,c,overable)=>`<tr class="${c}"><td class="nm">${lab}</td>${days.map((d,i)=>{const v=stats[i]?fn(i):'';const ov=stats[i]&&isOver(tot(i),size);return `<td class="${cls(d)}${ov?' over':''}">${v||''}</td>`}).join('')}</tr>`;
     return row('Ausentes — total',tot,'tot',true)+row('· férias',i=>stats[i][key].F,'sub')+row('· formação',i=>stats[i][key].T,'sub');
   };
   // toda a equipa
   const TS=teamSize();
-  let h=`<div class="grp"><h2>Toda a equipa <small>${TS} ${TS===1?'profissional':'profissionais'}</small></h2>`+
+  let h=`<div class="grp"><h2>Toda a equipa <small>${TS} ${TS===1?'profissional':'profissionais'} · alerta a partir de ${alertFrom(TS)} ausentes</small></h2>`+
     (TS?`<div class="scroll"><table>${head(`${MESES[m]} ${year}`,i=>stats[i]&&isOver(stats[i].all.F+stats[i].all.T,TS))}<tfoot>${sumRows('all',TS)}</tfoot></table></div>`:`<div class="empty">Ainda ninguém se registou.</div>`)+`</div>`;
   for(const g of GROUPS){
     const list=sortedGroup(g.k), size=groupSize(g.k);
-    h+=`<div class="grp"><h2>${g.p} <small>${list.length} ${list.length===1?'registado':'registados'}${size!==list.length?` · ${size} no grupo`:''}</small></h2>`;
+    h+=`<div class="grp"><h2>${g.p} <small>${size} no grupo${size!==list.length?` (${list.length} ${list.length===1?'registado':'registados'} no site)`:''} · alerta a partir de ${alertFrom(size)} ausentes</small></h2>`;
     if(!list.length){h+=`<div class="empty">Ainda ninguém deste grupo se registou.</div></div>`;continue}
     const rows=list.map(([id,p])=>{
       const c=counts(p.dias,year);
-      const cells=days.map(d=>{const v=p.dias[iso(year,m,d)]; return match(v,mapFilter)?`<td class="c ${cls(d)}" title="${TYPES[v]}"><span style="${v==='F'?`background:${p.cor}`:`border:3px solid ${p.cor}`}"></span></td>`:`<td class="c ${cls(d)}"></td>`}).join('');
+      const cells=days.map((d,i)=>{const v=p.dias[iso(year,m,d)]; const ov=stats[i]&&isOver(stats[i][g.k].F+stats[i][g.k].T,size)?' over':''; return match(v,mapFilter)?`<td class="c ${cls(d)}${ov}" title="${TYPES[v]}"><span style="${v==='F'?`background:${p.cor}`:`border:3px solid ${p.cor};background:#fff`}"></span></td>`:`<td class="c ${cls(d)}${ov}"></td>`}).join('');
       return `<tr><td class="nm" title="${esc(p.nome)}"><span class="dot" style="background:${p.cor}"></span>${esc(p.nome)} <span class="mute">${c.F} · ${c.T}</span></td>${cells}</tr>`;
     }).join('');
     h+=`<div class="scroll"><table>${head(`${MESES[m]} ${year}`,i=>stats[i]&&isOver(stats[i][g.k].F+stats[i][g.k].T,size))}<tbody>${rows}</tbody><tfoot>${sumRows(g.k,size)}</tfoot></table></div></div>`;
