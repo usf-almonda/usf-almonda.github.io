@@ -93,7 +93,7 @@ function route(){
   const h = location.hash.slice(1);
   const area = h === 'area';
   $('pub').hidden = area; $('area').hidden = !area;
-  $('lnkArea').hidden = area; $('lnkPub').hidden = !area;
+  $('lnkArea').hidden = area; $('lnkPub').hidden = !area; $('notice').hidden = area || !U.avisoTopo;
   if (area){ startArea(); window.scrollTo(0,0); return; }
   const isTopic = topicIds.has(h);
   $('pub').classList.toggle('topicmode', isTopic);
