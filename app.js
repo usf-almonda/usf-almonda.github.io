@@ -20,6 +20,7 @@ const okGroup = g => GROUPS.some(x => x.k === g) ? g : null;
 const admins = (CFG.admins || []).map(e => String(e).toLowerCase().trim());
 const RULES = CFG.regras || {};
 const LIM = typeof RULES.limiteAusencia === 'number' ? RULES.limiteAusencia : 0.5;
+const LIMMES = RULES.limitePorMes || {}; const limM = m => typeof LIMMES[m+1]==='number' ? LIMMES[m+1] : LIM;
 const EFE = RULES.efetivos || {};
 const folderSvg = '<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M1 4a3 3 0 0 1 3-3h6l3 3h9a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3z" fill="#f2c12e"/><path d="M1 8h24v10a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3z" fill="#f7d35c"/></svg>';
 
@@ -183,14 +184,14 @@ function normProf(x){
 
 /* ======= ausências e limites ======= */
 function groupSize(g){ const n=Object.values(profs).filter(p=>p.grupo===g).length; return Math.max((typeof EFE[g]==='number'&&EFE[g]>0)?EFE[g]:0, n); }
-const alertFrom=size=>Math.floor(size*LIM)+1;
+const alertFrom=(size,m)=>Math.ceil(size*limM(m)-1e-9)+1;
 function teamSize(){ return GROUPS.reduce((s,g)=>s+groupSize(g.k),0); }
 function dayStats(k, src){ // src: profs com possíveis alterações locais
   const r={all:{F:0,T:0}}; for(const g of GROUPS) r[g.k]={F:0,T:0};
   for(const p of Object.values(src)){ const v=p.dias[k]; if(v){ r[p.grupo][v]++; r.all[v]++; } }
   return r;
 }
-const isOver=(n,size)=>size>0&&n>size*LIM;
+const isOver=(n,size,m)=>size>0&&n>Math.ceil(size*limM(m)-1e-9);
 function liveProfs(){ if(!local||!editUid) return profs; return {...profs,[editUid]:local}; }
 
 /* ================= LOGIN ================= */
@@ -375,8 +376,8 @@ function renderCal(){
       const k=iso(year,m,d), off=isOff(year,m,d), v=p.dias[k], o=others[k]||[];
       if(v==='F')f++; if(v==='T')t++;
       let over=false;
-      if(!off){ const s=dayStats(k,live)[p.grupo]; over=isOver(s.F+s.T,gsize); }
-      const tip=H[k]?H[k]:[o.length?'Ausentes: '+o.join(', '):'',over?`Atenção: mais de ${Math.round(LIM*100)}% dos ${g.p.toLowerCase()} ausentes`:''].filter(Boolean).join(' — ');
+      if(!off){ const s=dayStats(k,live)[p.grupo]; over=isOver(s.F+s.T,gsize,m); }
+      const tip=H[k]?H[k]:[o.length?'Ausentes: '+o.join(', '):'',over?`Atenção: ausências acima do limite de ${Math.round(limM(m)*100)}% dos ${g.p.toLowerCase()}`:''].filter(Boolean).join(' — ');
       const st=v==='F'?`style="background:${p.cor}"`:v==='T'?`style="border-color:${p.cor};color:${p.cor}"`:'';
       cells+=`<button type="button" class="day${v?' '+v:''}${H[k]?' hol':''}${over?' over':''}" data-d="${k}" ${off?'disabled':''} ${st} ${tip?`title="${esc(tip)}"`:''} aria-label="${d} de ${MESES[m]}${v?', '+TYPES[v]:''}${over?', acima do limite':''}">${d}${v==='T'?'<span class="t">FORM</span>':''}${o.length&&!off?`<span class="n">${o.length}</span>`:''}</button>`;
     }
@@ -429,7 +430,7 @@ $('mchips').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mapMonth=+b.d
 const match=(v,f)=>v&&(f==='all'||v===f);
 function sortedGroup(g){return Object.entries(profs).filter(([,p])=>p.grupo===g).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt'))}
 function renderMap(){
-  $('limTxt').textContent=`dia com mais de ${Math.round(LIM*100)}% do grupo ausente (a coluna fica a vermelho)`; { const sw=$('limTxt').parentElement.querySelector('i'); if(sw) sw.style.cssText='width:16px;height:20px;border-radius:3px;background:var(--red-l);box-shadow:inset 0 3px 0 var(--red);display:inline-block'; }
+  $('limTxt').textContent=`ausências acima do limite de ${Math.round(limM(mapMonth)*100)}% do grupo em ${MESES[mapMonth].toLowerCase()} (a coluna fica a vermelho)`; { const sw=$('limTxt').parentElement.querySelector('i'); if(sw) sw.style.cssText='width:16px;height:20px;border-radius:3px;background:var(--red-l);box-shadow:inset 0 3px 0 var(--red);display:inline-block'; }
   $('mapFilter').innerHTML=filterBtns(mapFilter,'mf');
   $('mchips').innerHTML=`<button class="ghost" data-m="${(mapMonth+11)%12}" aria-label="Mês anterior">←</button>`+MS.map((s,i)=>`<button type="button" class="mchip" data-m="${i}" aria-pressed="${i===mapMonth}">${s}</button>`).join('')+`<button class="ghost" data-m="${(mapMonth+1)%12}" aria-label="Mês seguinte">→</button>`;
   const m=mapMonth, n=dim(year,m), H=holidays(year), days=Array.from({length:n},(_,i)=>i+1);
@@ -438,23 +439,23 @@ function renderMap(){
   const head=(label,overFn)=>`<thead><tr><th class="nm">${label}</th>${days.map((d,i)=>`<th class="${cls(d)}${overFn&&overFn(i)?' over':''}" title="${esc(H[iso(year,m,d)]||'')}">${WD[dow(year,m,d)]}<br>${d}</th>`).join('')}</tr></thead>`;
   const sumRows=(key,size)=>{
     const tot=i=>stats[i]?stats[i][key].F+stats[i][key].T:0;
-    const row=(lab,fn,c,overable)=>`<tr class="${c}"><td class="nm">${lab}</td>${days.map((d,i)=>{const v=stats[i]?fn(i):'';const ov=stats[i]&&isOver(tot(i),size);return `<td class="${cls(d)}${ov?' over':''}">${v||''}</td>`}).join('')}</tr>`;
+    const row=(lab,fn,c,overable)=>`<tr class="${c}"><td class="nm">${lab}</td>${days.map((d,i)=>{const v=stats[i]?fn(i):'';const ov=stats[i]&&isOver(tot(i),size,m);return `<td class="${cls(d)}${ov?' over':''}">${v||''}</td>`}).join('')}</tr>`;
     return row('Ausentes — total',tot,'tot',true)+row('· férias',i=>stats[i][key].F,'sub')+row('· formação',i=>stats[i][key].T,'sub');
   };
   // toda a equipa
   const TS=teamSize();
-  let h=`<div class="grp"><h2>Toda a equipa <small>${TS} ${TS===1?'profissional':'profissionais'} · alerta a partir de ${alertFrom(TS)} ausentes</small></h2>`+
-    (TS?`<div class="scroll"><table>${head(`${MESES[m]} ${year}`,i=>stats[i]&&isOver(stats[i].all.F+stats[i].all.T,TS))}<tfoot>${sumRows('all',TS)}</tfoot></table></div>`:`<div class="empty">Ainda ninguém se registou.</div>`)+`</div>`;
+  let h=`<div class="grp"><h2>Toda a equipa <small>${TS} ${TS===1?'profissional':'profissionais'} · alerta a partir de ${alertFrom(TS,m)} ausentes</small></h2>`+
+    (TS?`<div class="scroll"><table>${head(`${MESES[m]} ${year}`,i=>stats[i]&&isOver(stats[i].all.F+stats[i].all.T,TS,m))}<tfoot>${sumRows('all',TS)}</tfoot></table></div>`:`<div class="empty">Ainda ninguém se registou.</div>`)+`</div>`;
   for(const g of GROUPS){
     const list=sortedGroup(g.k), size=groupSize(g.k);
-    h+=`<div class="grp"><h2>${g.p} <small>${size} no grupo${size!==list.length?` (${list.length} ${list.length===1?'registado':'registados'} no site)`:''} · alerta a partir de ${alertFrom(size)} ausentes</small></h2>`;
+    h+=`<div class="grp"><h2>${g.p} <small>${size} no grupo${size!==list.length?` (${list.length} ${list.length===1?'registado':'registados'} no site)`:''} · alerta a partir de ${alertFrom(size,m)} ausentes</small></h2>`;
     if(!list.length){h+=`<div class="empty">Ainda ninguém deste grupo se registou.</div></div>`;continue}
     const rows=list.map(([id,p])=>{
       const c=counts(p.dias,year);
-      const cells=days.map((d,i)=>{const v=p.dias[iso(year,m,d)]; const ov=stats[i]&&isOver(stats[i][g.k].F+stats[i][g.k].T,size)?' over':''; return match(v,mapFilter)?`<td class="c ${cls(d)}${ov}" title="${TYPES[v]}"><span style="${v==='F'?`background:${p.cor}`:`border:3px solid ${p.cor};background:#fff`}"></span></td>`:`<td class="c ${cls(d)}${ov}"></td>`}).join('');
+      const cells=days.map((d,i)=>{const v=p.dias[iso(year,m,d)]; const ov=stats[i]&&isOver(stats[i][g.k].F+stats[i][g.k].T,size,m)?' over':''; return match(v,mapFilter)?`<td class="c ${cls(d)}${ov}" title="${TYPES[v]}"><span style="${v==='F'?`background:${p.cor}`:`border:3px solid ${p.cor};background:#fff`}"></span></td>`:`<td class="c ${cls(d)}${ov}"></td>`}).join('');
       return `<tr><td class="nm" title="${esc(p.nome)}"><span class="dot" style="background:${p.cor}"></span>${esc(p.nome)} <span class="mute">${c.F} · ${c.T}</span></td>${cells}</tr>`;
     }).join('');
-    h+=`<div class="scroll"><table>${head(`${MESES[m]} ${year}`,i=>stats[i]&&isOver(stats[i][g.k].F+stats[i][g.k].T,size))}<tbody>${rows}</tbody><tfoot>${sumRows(g.k,size)}</tfoot></table></div></div>`;
+    h+=`<div class="scroll"><table>${head(`${MESES[m]} ${year}`,i=>stats[i]&&isOver(stats[i][g.k].F+stats[i][g.k].T,size,m))}<tbody>${rows}</tbody><tfoot>${sumRows(g.k,size)}</tfoot></table></div></div>`;
   }
   $('mapBody').innerHTML=h;
 }
@@ -466,8 +467,8 @@ let cntRows=[];
 function overDays(){ // dias do ano acima do limite, por grupo e equipa
   const r={all:0}; GROUPS.forEach(g=>r[g.k]=0); const TS=teamSize();
   for(let m=0;m<12;m++) for(let d=1;d<=dim(year,m);d++){ if(isOff(year,m,d)) continue; const s=dayStats(iso(year,m,d),profs);
-    let any=false; for(const g of GROUPS) if(isOver(s[g.k].F+s[g.k].T,groupSize(g.k))){r[g.k]++;any=true}
-    if(isOver(s.all.F+s.all.T,TS)) r.all++; }
+    let any=false; for(const g of GROUPS) if(isOver(s[g.k].F+s[g.k].T,groupSize(g.k),m)){r[g.k]++;any=true}
+    if(isOver(s.all.F+s.all.T,TS,m)) r.all++; }
   return r;
 }
 function renderCnt(){
