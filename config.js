@@ -41,6 +41,8 @@ window.USF_CONFIG = {
   //    (deixa marcar na mesma). Conta férias + formação.
   regras: {
     limiteAusencia: 0.5,      // 0.5 = mais de metade ausente → vermelho
+    // Limites diferentes em meses específicos (n.º do mês: fração). Ex.: dezembro só 20%.
+    limitePorMes: { 12: 0.2 },
     // N.º de profissionais de cada grupo. Se ficar null, usa o n.º de pessoas registadas no site.
     efetivos: { med: 8, enf: 8, sec: 6 }
   },
