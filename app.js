@@ -535,3 +535,10 @@ $('admPeople').onclick=async e=>{
 
 /* ================= INÍCIO ================= */
 renderShell(); route();
+
+/* ================= APP (PWA) ================= */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; $('btnInstall').hidden=false; });
+$('btnInstall').onclick=async()=>{ if(!installEvt) return; installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt=null; $('btnInstall').hidden=true; };
+window.addEventListener('appinstalled',()=>{ $('btnInstall').hidden=true; });
