@@ -42,7 +42,7 @@ window.USF_CONFIG = {
   regras: {
     limiteAusencia: 0.5,      // 0.5 = mais de metade ausente → vermelho
     // N.º de profissionais de cada grupo. Se ficar null, usa o n.º de pessoas registadas no site.
-    efetivos: { med: null, enf: null, sec: null }
+    efetivos: { med: 8, enf: 8, sec: 6 }
   },
 
   // 5) NUVEM DA USF (OneDrive da ULSMT) — cola o link de partilha de cada pasta quando existir
