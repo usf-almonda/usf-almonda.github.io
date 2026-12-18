@@ -103,9 +103,9 @@ window.USF_CONFIG = {
           ["Planeamento Familiar", "Contraceção e aconselhamento pré-concecional."],
           ["Saúde do Adulto e do Idoso", "Acompanhamento ao longo da vida."],
           ["Doença crónica", "Acompanhamento da pessoa com doença crónica, nomeadamente Diabetes e Hipertensão."],
-          ["Rastreio oncológico", "Programas de rastreio para deteção precoce."],
+          ["Rastreio oncológico", "Programas de rastreio para deteção precoce de cancro."],
           ["Vacinação", "De preferência agendada em conjunto com a consulta de vigilância associada."],
-          ["Visitas domiciliárias", "Para utentes que não se podem deslocar à USF (ver abaixo)."]
+          ["Visitas domiciliárias", "Para utentes que não se podem deslocar à USF. Mais informação na página «Visitas domiciliárias»."]
         ] },
 
       { id: "marcacao", resumo: "Como marcar ou desmarcar uma consulta: presencial, telefone, e-agenda ou SNS 24.", titulo: "Marcação de consultas",
@@ -129,7 +129,7 @@ window.USF_CONFIG = {
         cartoes: [
           ["Destina-se a", "Sintomas agudos que surgiram nos últimos 5 dias e que precisam de avaliação médica (febre, tosse, diarreia, dor, queixas urinárias…); traumatismos ligeiros; agudização de doença crónica; tensão arterial descontrolada; contacto sexual de risco (gravidez indesejada, contraceção de emergência, risco de infeção sexualmente transmissível); encaminhamento pela Linha SNS 24 ou por outro profissional de saúde."],
           ["NÃO se destina a", "Renovação de receituário crónico; seguimento de doença crónica; consultas de vigilância; baixas até 3 dias, atestados, relatórios ou outros documentos; avaliação de exames (salvo indicação em contrário); cartas ou informações não urgentes de outros profissionais; pedidos de exames de outros médicos ou entidades."],
-          ["Como pedir", "Contacte a unidade, de preferência por telefone. Se vier presencialmente, dirija-se ao secretariado e resuma o problema na folha de pedido de consulta aberta. O pedido é apresentado à sua equipa de família, garantindo a sua privacidade, que decide se reúne critérios para consulta aberta."]
+          ["Como pedir", "Sempre que possível, ligue primeiro para a Linha SNS 24 (808 24 24 24): um profissional de saúde avalia a situação e, se for o caso, encaminha-o para a sua USF, que o contacta. Pode também contactar a unidade, de preferência por telefone. Se vier presencialmente, dirija-se ao secretariado e resuma o problema na folha de pedido de consulta aberta. O pedido é apresentado à sua equipa de família, garantindo a sua privacidade, que decide se reúne critérios para consulta aberta."]
         ],
         nota: "Antes de pedir: doenças benignas de resolução espontânea, infeções virais autolimitadas e sintomas ligeiros que melhoram com analgésicos podem aguardar a evolução. A utilização incorreta desta consulta atrasa o tratamento de outros utentes com situações agudas, pode levar a exames e tratamentos desnecessários e prejudica a organização da unidade." },
 
@@ -144,8 +144,13 @@ window.USF_CONFIG = {
         ],
         nota: "São agendadas por iniciativa da equipa de saúde ou do utente/cuidador (sujeitas a avaliação prévia do médico ou enfermeiro)." },
 
-      { id: "receituario", resumo: "Renovação da medicação crónica em até 3 dias úteis.", titulo: "Renovação de receituário crónico",
-        texto: "A renovação é feita até 3 dias úteis após o pedido. Pode pedir presencialmente no secretariado clínico (pelo próprio ou através de outra pessoa), por correio normal ou por correio eletrónico.",
+      { id: "receituario", resumo: "Renovação da medicação habitual em até 3 dias úteis, também pela app SNS 24.", titulo: "Renovação de receituário crónico",
+        texto: "Destina-se apenas à medicação habitual, isto é, aos medicamentos que já toma de forma continuada e que foram prescritos pelo seu médico de família. Medicamentos novos, alterações de dose ou medicação receitada por outro médico exigem avaliação em consulta. A renovação é feita até 3 dias úteis após o pedido.",
+        itens: [
+          "Na app SNS 24 ou no Portal SNS 24: Receitas e exames → Medicação habitual → Renovar medicamentos. Recebe a receita na app e por SMS.",
+          "Presencialmente no secretariado clínico (pelo próprio ou através de outra pessoa).",
+          "Por correio normal ou por correio eletrónico."
+        ],
         nota: "A medicação crónica deve ser revista e atualizada periodicamente com o seu médico de família." },
 
       { id: "fora", resumo: "O que fazer fora do horário da USF ou numa situação urgente.", titulo: "Fora do horário da USF e urgências", destaque: true,
@@ -160,10 +165,11 @@ window.USF_CONFIG = {
           "Atendimento de situações urgentes e acidentes, que são preferencialmente de âmbito hospitalar;",
           "Transcrição de exames de instituições privadas ou hospitalares, de medicina do trabalho e de seguradoras;",
           "Atestados não prioritários."
-        ] },
+        ],
+        nota: "Atestados não prioritários são os que não se destinam a fins de saúde nem são exigidos por lei, como os pedidos por ginásios, atividades desportivas de lazer, campos de férias ou outras entidades privadas. A emissão destes documentos não é assegurada pela USF, para que o tempo de consulta fique disponível para os cuidados de saúde." },
 
-      { id: "minimos", resumo: "O que fica sempre assegurado em situações excecionais.", titulo: "Serviços mínimos",
-        texto: "Assegurados em situações excecionais, por ausência de mais de metade dos profissionais:",
+      { id: "minimos", resumo: "O que fica sempre assegurado quando o seu médico ou enfermeiro de família está ausente.", titulo: "Cuidados sempre assegurados",
+        texto: "Em situações de ausência prolongada do médico ou do enfermeiro da sua equipa de família, ou de ausência de vários profissionais da unidade, os restantes elementos da USF asseguram, em intersubstituição:",
         itens: [
           "Situações de doença aguda na unidade ou no domicílio (após avaliação pela equipa de família);",
           "Pedidos de IVG / contraceção de emergência;",
@@ -183,6 +189,8 @@ window.USF_CONFIG = {
           "Para sugestões, opiniões e elogios, use a caixa que se encontra na sala de espera.",
           "O livro de reclamações está disponível sempre que solicitado.",
           "Tem a possibilidade de atendimento personalizado das suas sugestões e/ou reclamações.",
+          "Todas as sugestões, elogios e reclamações são analisados pela coordenação e apresentados em reunião multidisciplinar da equipa, para identificar melhorias.",
+          "O utente recebe sempre resposta por escrito, dentro dos prazos legais.",
           "Para mais informações consulte o placard de informações, o Regulamento Interno da unidade ou o secretariado clínico."
         ] }
     ],
